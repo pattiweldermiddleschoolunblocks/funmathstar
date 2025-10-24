@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loxy</title>
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: black;
+      overflow: hidden;
+      color: white;
+      position: relative;
+    }
+
+    /* Canvas for stars */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    /* Navbar */
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 50px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #bbb;
+    }
+
+    nav {
+      display: flex;
+      gap: 40px;
+    }
+
+    nav img {
+      width: 40px;
+      height: 40px;
+      transition: transform 0.3s ease, filter 0.3s ease;
+      cursor: pointer;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+    }
+
+    nav img:hover {
+      transform: scale(1.25);
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8));
+    }
+
+    /* Tabs */
+    .tab-content {
+      position: absolute;
+      top: 25%; /* bring content higher */
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+    }
+
+    .tab-content.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Home tab */
+    .main-text h1 {
+      font-size: 85px; /* bigger */
+      letter-spacing: 4px;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    }
+
+    .main-text p {
+      font-size: 28px; /* bigger tagline */
+      margin-top: 20px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 4px;
+      background-color: white;
+      margin-left: 5px;
+      animation: blink 0.7s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
+    /* Games tab */
+    #gamesTab h2 {
+      font-size: 50px; /* bigger heading */
+      margin-bottom: 15px;
+    }
+
+    #gamesTagline {
+      font-size: 26px; /* bigger typing animation */
+    }
+
+    #gamesList {
+      display: flex;
+      gap: 25px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .gameCard {
+      width: 180px;
+      height: 180px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid white;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: transform 0.3s, background 0.3s;
+    }
+    .gameCard:hover {
+      transform: scale(1.1);
+      background: rgba(255,255,255,0.2);
+    }
+
+    input#gameSearch {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 2px solid white;
+      background: rgba(255,255,255,0.05);
+      color: white;
+      font-size: 18px;
+      outline: none;
+      margin-top: 20px;
+      width: 300px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header {
+        padding: 20px;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .main-text h1 {
+        font-size: 55px;
+      }
+      .main-text p {
+        font-size: 22px;
+      }
+      #gamesTab h2 {
+        font-size: 36px;
+      }
+      #gamesTagline {
+        font-size: 20px;
+      }
+      .gameCard {
+        width: 140px;
+        height: 140px;
+        font-size: 16px;
+      }
+      input#gameSearch {
+        width: 80%;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="starCanvas"></canvas>
+
+  <header>
+    <div class="logo">Loxy</div>
+    <nav>
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/home.png" title="Home" />
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/controller.png" title="Games" />
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/film-reel.png" title="Movies" />
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/settings.png" title="Settings" />
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/info.png" title="Credits" />
+    </nav>
+  </header>
+
+  <!-- Tabs -->
+  <div id="homeTab" class="tab-content active main-text">
+    <h1>Patti Welder</h1>
+    <p id="tagline"></p><span class="cursor"></span>
+  </div>
+
+  <div id="gamesTab" class="tab-content">
+    <h2>Games</h2>
+    <p id="gamesTagline"></p><span class="cursor"></span>
+    <input type="text" id="gameSearch" placeholder="Search for a game..." />
+    <div id="gamesList">
+      <div class="gameCard">Game 1</div>
+      <div class="gameCard">Game 2</div>
+      <div class="gameCard">Game 3</div>
+      <div class="gameCard">Game 4</div>
+    </div>
+  </div>
+
+  <script>
+    // STARFIELD
+    const canvas = document.getElementById("starCanvas");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    const numStars = 150;
+    let mouse = { x: undefined, y: undefined };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < numStars; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2,
+        speedX: Math.random() * 0.2 - 0.1,
+        speedY: Math.random() * 0.2 - 0.1,
+      });
+    }
+
+    canvas.addEventListener("mousemove", e => { mouse.x = e.x; mouse.y = e.y; });
+    canvas.addEventListener("touchmove", e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; });
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(star => {
+        star.x += star.speedX;
+        star.y += star.speedY;
+        if(star.x<0) star.x=canvas.width;
+        if(star.x>canvas.width) star.x=0;
+        if(star.y<0) star.y=canvas.height;
+        if(star.y>canvas.height) star.y=0;
+
+        if(mouse.x && mouse.y){
+          const dx = star.x - mouse.x;
+          const dy = star.y - mouse.y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if(dist<120){
+            const angle = Math.atan2(dy,dx);
+            star.x += Math.cos(angle)*3;
+            star.y += Math.sin(angle)*3;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.fillStyle = "white";
+        ctx.globalAlpha = Math.random()*0.8+0.2;
+        ctx.arc(star.x,star.y,star.size,0,Math.PI*2);
+        ctx.fill();
+        ctx.globalAlpha=1;
+      });
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    // HOME TYPING
+    const taglines = [
+      "Welcome to freedom.",
+      "Welcome to fun.",
+      "Your world of endless games.",
+      "Movies, music, and mayhem.",
+      "Escape the ordinary — only on Loxy."
+    ];
+    const taglineElement = document.getElementById("tagline");
+    let index=0,charIndex=0,deleting=false;
+    function typeEffect(){
+      const current = taglines[index];
+      if(!deleting){
+        taglineElement.textContent = current.substring(0,charIndex+1);
+        charIndex++;
+        if(charIndex===current.length){deleting=true;setTimeout(typeEffect,1500);return;}
+      }else{
+        taglineElement.textContent = current.substring(0,charIndex-1);
+        charIndex--;
+        if(charIndex===0){deleting=false; index=(index+1)%taglines.length;}
+      }
+      setTimeout(typeEffect,deleting?50:90);
+    }
+    typeEffect();
+
+    // GAMES TYPING
+    const gameMessages=[
+      "Adding more games...",
+      "Request games in the Discord",
+      "Exciting games coming soon!",
+      "Stay tuned for updates!"
+    ];
+    const gamesTaglineElement = document.getElementById("gamesTagline");
+    let gameIndex=0,gameCharIndex=0,gameDeleting=false;
+    function typeGameMessages(){
+      const current = gameMessages[gameIndex];
+      if(!gameDeleting){
+        gamesTaglineElement.textContent = current.substring(0,gameCharIndex+1);
+        gameCharIndex++;
+        if(gameCharIndex===current.length){gameDeleting=true; setTimeout(typeGameMessages,1500); return;}
+      }else{
+        gamesTaglineElement.textContent = current.substring(0,gameCharIndex-1);
+        gameCharIndex--;
+        if(gameCharIndex===0){gameDeleting=false; gameIndex=(gameIndex+1)%gameMessages.length;}
+      }
+      setTimeout(typeGameMessages,gameDeleting?50:90);
+    }
+    typeGameMessages();
+
+    // TAB SWITCHING
+    const tabs={
+      Home: document.getElementById("homeTab"),
+      Games: document.getElementById("gamesTab")
+    };
+    document.querySelectorAll("nav img").forEach(img=>{
+      img.addEventListener("click",()=>{
+        const title=img.getAttribute("title");
+        for(const t in tabs){
+          if(t===title) tabs[t].classList.add("active");
+          else tabs[t].classList.remove("active");
+        }
+      });
+    });
+
+    // GAME SEARCH
+    const gameSearch=document.getElementById("gameSearch");
+    const gameCards=document.querySelectorAll("#gamesList .gameCard");
+    gameSearch.addEventListener("input",()=>{
+      const query=gameSearch.value.toLowerCase();
+      gameCards.forEach(card=>{
+        const text=card.textContent.toLowerCase();
+        card.style.display=text.includes(query)?"flex":"none";
+      });
+    });
+  </script>
+</body>
+</html>
